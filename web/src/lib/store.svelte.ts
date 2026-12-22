@@ -1,7 +1,7 @@
 import { marks, outlook, stats } from './cycle.ts';
 import { empty, LIMITS, parse, serialize, type Data, type Settings } from './data.ts';
 import { range, short, today, toISO, type Day } from './day.ts';
-import { begin, byStart, join, length, MAX_DAYS, MAX_JOINED, nearby, put, runs, type Period } from './periods.ts';
+import { begin, byStart, fit, join, length, MAX_JOINED, maxDays, nearby, put, runs, type Period } from './periods.ts';
 import { summary } from './summary.ts';
 import { added, calendarFile, isOld, leftovers, reminders } from './reminders.ts';
 
@@ -277,10 +277,8 @@ class Ripple {
     return old ? length(old) : 0;
   }
 
-  // Joined periods are longer than one drag. An edit does not cut them.
   maxDays(replace: Day | null): number {
-    const old = this.#oldLength(replace);
-    return old >= MAX_DAYS ? Math.max(MAX_JOINED, old) : MAX_DAYS;
+    return maxDays(this.periods, replace);
   }
 
   edit(p: Period, back = '') {
@@ -288,21 +286,10 @@ class Ripple {
     this.draft = { start: p.start, end: Math.max(p.start, Math.min(p.end, this.today)), replace: p.start, note: '', open, back };
   }
 
-  // Keeps a range inside the rules. `anchor` stays where it is. A running period runs on while its end is today.
+  // A running period runs on while its end is today.
   setDraft(anchor: Day, other: Day, replace: Day | null, open = false) {
-    let end = other;
-    let note = '';
-    if (end > this.today) {
-      end = this.today;
-      note = 'Up to today only';
-    }
-    const max = this.maxDays(replace);
-    if (Math.abs(end - anchor) >= max) {
-      end = anchor + (end > anchor ? max - 1 : 1 - max);
-      note = `Up to ${max} days`;
-    }
-    const last = Math.max(anchor, end);
-    this.draft = { start: Math.min(anchor, end), end: last, replace, note, open: open && last === this.today, back: this.draft?.back ?? '' };
+    const range = fit(anchor, other, this.maxDays(replace), this.today);
+    this.draft = { ...range, replace, open: open && range.end === this.today, back: this.draft?.back ?? '' };
   }
 
   saveDraft() {

@@ -83,3 +83,25 @@ export function anchorOf(p: { start: Day; end: Day }, from: Day, to: Day): Day {
 }
 
 export const periodOn = (list: Period[], day: Day): Period | undefined => list.find((p) => day >= p.start && day <= p.end);
+
+// Joined periods are longer than one drag. An edit does not cut them.
+export function maxDays(list: Period[], replace: Day | null): number {
+  const old = list.find((p) => p.start === replace);
+  const days = old ? length(old) : 0;
+  return days >= MAX_DAYS ? Math.max(MAX_JOINED, days) : MAX_DAYS;
+}
+
+// Keeps a range inside the rules. `anchor` stays where it is. `note` says what was cut.
+export function fit(anchor: Day, other: Day, max: number, today: Day): { start: Day; end: Day; note: string } {
+  let end = other;
+  let note = '';
+  if (end > today) {
+    end = today;
+    note = 'Up to today only';
+  }
+  if (Math.abs(end - anchor) >= max) {
+    end = anchor + (end > anchor ? max - 1 : 1 - max);
+    note = `Up to ${max} days`;
+  }
+  return { start: Math.min(anchor, end), end: Math.max(anchor, end), note };
+}

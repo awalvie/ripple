@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cycleDays, marks, outlook, phaseOn, segments, stats } from './cycle.ts';
 import { empty, parse, serialize } from './data.ts';
 import { fromISO, long, range, today as localToday, toISO, type Day } from './day.ts';
-import { anchorOf, begin, join, nearby, put, type Period } from './periods.ts';
+import { anchorOf, begin, fit, join, maxDays, nearby, put, type Period } from './periods.ts';
 import { summary } from './summary.ts';
 import { added, calendarFile, isOld, leftovers, reminders } from './reminders.ts';
 
@@ -236,5 +236,18 @@ describe('saved data', () => {
   it('ignores settings that are out of range', () => {
     const text = JSON.stringify({ app: 'ripple', version: 1, periods: [], settings: { cycleLen: 900, periodLen: 7, learn: 'yes', theme: 'red' } });
     expect(parse(text)?.settings).toMatchObject({ cycleLen: 28, periodLen: 7, learn: true, theme: 'auto' });
+  });
+});
+
+describe('a dragged range', () => {
+  it('stops at today and at the most days', () => {
+    expect(fit(TODAY - 2, TODAY + 3, 14, TODAY)).toEqual({ start: TODAY - 2, end: TODAY, note: 'Up to today only' });
+    expect(fit(TODAY, TODAY - 20, 14, TODAY)).toEqual({ start: TODAY - 13, end: TODAY, note: 'Up to 14 days' });
+    expect(fit(TODAY - 5, TODAY - 8, 14, TODAY)).toEqual({ start: TODAY - 8, end: TODAY - 5, note: '' });
+  });
+  it('does not cut a long joined period', () => {
+    const long = p('2026-10-01', '2026-10-20');
+    expect(maxDays([long], long.start)).toBe(31);
+    expect(maxDays([long], null)).toBe(14);
   });
 });
