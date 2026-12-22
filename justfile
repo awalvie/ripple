@@ -23,9 +23,9 @@ serve addr="127.0.0.1:8080": build
 dev: web-deps
     cd web && npm run dev
 
-# Run the Go tests, the type check, the unit tests and the browser test at the same time
+# Run the Go tests, the web app's tests and the iPhone app's checks at the same time
 [parallel]
-test: test-go test-types test-unit test-browser
+test: test-go test-types test-unit test-browser test-mobile
 
 [private]
 test-go:
@@ -43,6 +43,24 @@ test-unit: web-deps
 [private]
 test-browser: build
     cd web && node tests/browser.mjs
+
+# Keep Expo's state in the project, not in $HOME.
+export __UNSAFE_EXPO_HOME_DIRECTORY := justfile_directory() + "/.cache/expo"
+export EXPO_NO_TELEMETRY := "1"
+
+[private]
+mobile-deps:
+    [ mobile/node_modules/.package-lock.json -nt mobile/package-lock.json ] || (cd mobile && npm ci --no-audit --no-fund)
+
+# Run the iPhone app for Expo Go. Give this computer's address if the phone is not on the same Wi-Fi
+mobile host="": mobile-deps
+    cd mobile && {{ if host == "" { "" } else { "REACT_NATIVE_PACKAGER_HOSTNAME=" + host } }} npx expo start --go
+
+# Check the iPhone app: types, colours, and a full bundle
+test-mobile: mobile-deps
+    cd mobile && npm run check
+    cd mobile && npm test
+    cd mobile && npm run bundle
 
 # Draw the PNG icons again after a change to web/public/icon.svg
 icons: web-deps

@@ -1,12 +1,13 @@
 # Ripple
 
-A simple, private period tracker: a Svelte 5 and TypeScript web app, sent by a small Go server. Data stays on the user's device.
+A simple, private period tracker: a Svelte 5 and TypeScript web app, sent by a small Go server. An iPhone app in Expo starts in `mobile/` (ADR 4). Data stays on the user's device.
 
 ## Commands
 
 - Dev shell: `nix develop`. Run Go, Node and npm only inside it: caches stay in `.cache/`, out of the home folder.
 - Run: `just serve`. Live reload: `just dev`.
-- Test: `just test` (Go, types, unit and browser tests, all at once)
+- iPhone app: `just mobile`, then open it in Expo Go. Check it with `just test-mobile`.
+- Test: `just test` (Go, types, unit, browser and iPhone app checks, all at once)
 - Format: `nix fmt`
 - Check: `nix flake check`. CI runs this, the build, the tests and the UI audit on push and PR
 - UI work: run `just audit`; bugs that are universal go into uicheck's `CATALOG.md` with a check.
@@ -15,8 +16,8 @@ A simple, private period tracker: a Svelte 5 and TypeScript web app, sent by a s
 
 - Use the words in `GLOSSARY.md`. Look and copy rules are in `docs/design/DESIGN.md`.
 - Dates are `Day` numbers (`web/src/lib/day.ts`). Do not pass `Date` around.
-- Rules about cycles and periods go in `web/src/lib/` as plain functions with a test. Screens only show them.
-- Raw colours go in `web/src/tokens.css` only. Each needs a light and a dark value.
+- Rules about cycles and periods go in `web/src/lib/` as plain functions with a test. Screens only show them. Both apps use these files, so keep them free of Svelte and the browser.
+- Raw colours go in `web/src/tokens.css` only. Each needs a light and a dark value. `mobile/src/theme.ts` holds the same values, and a test compares them.
 - The server never gets health data. Do not add an API without a new ADR.
 
 ## Gotchas
@@ -26,6 +27,8 @@ A simple, private period tracker: a Svelte 5 and TypeScript web app, sent by a s
 - A change to `web/package-lock.json` needs a new `npmDepsHash` in `flake.nix`. Check with `nix build`.
 - Nix ignores files git does not know. Run `git add -N` on a new file first.
 - Emulated Chromium drops the first tap after a drag on a `touch-action: none` area. The browser tests allow for it.
+- In `mobile/`, write gesture settings inside the hook call. The animation plugin does not build a spread (`...shared`).
+- There is no iPhone simulator on Linux. Try gestures on a real phone.
 
 ## Rules
 

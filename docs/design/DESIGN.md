@@ -86,3 +86,12 @@ Ripple is a web app, but on an iPhone it should feel like the other apps. Source
 - Hover styles go in `@media (hover: hover)`. Without it, a button keeps its pressed look after a tap.
 - A sheet that closes lets taps through while it fades. A tap outside closes a sheet, but not an alert.
 - When a control goes away, the focus goes to what opened it, or to the main button. Use `settle()` in `web/src/lib/focus.ts`.
+
+## The iPhone app
+
+The same design, with these differences. The lead decided them on 2026-12-22, except where it says the owner.
+
+- Home has no title. People know which app they opened, and the calendar gets the room. The owner suggested it.
+- A drag across starts a period at once. An up or down swipe scrolls the page. After a short rest, a finger can drag in any direction.
+- The phone gives a small tick for each day the drag crosses.
+- Questions are the iPhone's own alerts.
