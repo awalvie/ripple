@@ -41,9 +41,9 @@ The lead decided these on 2026-12-21 and 2026-12-22. The owner can overrule any 
 | Home | The follicular phase is lilac, not pink | It looked like the period |
 | All | The dark theme is plum, not brown, with a clearer teal | It looked muddy |
 | All | Two columns from 860 px | The month sits beside the answer |
-| Home | The hero title is "17 days until your period", then the date, then the phase | "When?" is the question people open the app with |
+| Home | The hero says "17 days until your period" and the date, no more. The phase is in the wheel, and an arrow shows that the card opens | "When?" is the question people open the app with |
 | Home | "Period ended today" shows how long it lasted, and offers "Period still going" | The tap seemed to do nothing |
-| Home | "See this cycle" opens a sheet with the dates of each phase, the next three periods and how Ripple worked them out | It replaces the ovulation and luteal cards in `CONTENT.md`, which crowded Home |
+| Home | A tap on the hero opens a sheet with the dates of each phase, the next three periods and how Ripple worked them out | It replaces the ovulation and luteal cards in `CONTENT.md`, which crowded Home |
 | Home, late | The title is "Expected Wed 9 Dec", then the user's own range | The canvas said "late" three times and never gave the date |
 | Home, due | The wheel says "Due today" and lights no phase | It said "Day 28 of 28" for two days |
 | Home | "Period still going", not "Still going" | Alone on a button, the short form is not clear |

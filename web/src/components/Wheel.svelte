@@ -16,6 +16,8 @@
     const on = Math.max((n / stats.cycleLen) * LENGTH - GAP, 0.1);
     return `${on} ${LENGTH - on}`;
   };
+  const NAMES = { menstrual: 'Period', follicular: 'Follicular', ovulation: 'Ovulation', luteal: 'Luteal' };
+  const phase = $derived(outlook.kind === 'late' ? '' : NAMES[outlook.phase]);
   const label = $derived(
     outlook.kind === 'late' ? `${late} ${late === 1 ? 'day' : 'days'} late` : due ? 'Period due today' : `${outlook.phase} phase, day ${day} of ${stats.cycleLen}`,
   );
@@ -49,7 +51,7 @@
   <p aria-hidden="true">
     {#if late}<b class="count">{late}</b>{late === 1 ? 'day late' : 'days late'}
     {:else if due}<b>Due</b>today
-    {:else}<b>Day {day}</b>of {stats.cycleLen}{/if}
+    {:else}<b>Day {day}</b>{phase}{/if}
   </p>
 </div>
 

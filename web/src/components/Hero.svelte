@@ -4,7 +4,6 @@
   import Icon from './Icon.svelte';
   import Wheel from './Wheel.svelte';
 
-  const NAMES = { menstrual: 'Menstrual phase', follicular: 'Follicular phase', ovulation: 'Likely ovulation', luteal: 'Luteal phase' };
   const out = $derived(app.outlook);
   // Dates that can be days off.
   const rough = $derived(app.stats.irregular || app.stats.estimate);
@@ -36,18 +35,16 @@
         {:else}
           {#if out.kind === 'period'}
             <h2>{ended ? 'Period ended today' : 'On your period'}</h2>
-            <p class="lead">{ended ? `It lasted ${days(out.day)}` : `Usually ${days(app.stats.periodLen)}`}</p>
-            <p class="more">Next: {rough ? 'around ' : ''}{whole(medium(out.next))}</p>
+            <p class="more">{ended ? `It lasted ${days(out.day)}` : `Usually ${days(app.stats.periodLen)}`}</p>
           {:else if out.kind === 'waiting'}
-            <h2>{whole(`${days(out.until)} until`)} {whole('your period')}</h2>
-            <p class="lead">{rough ? 'Around ' : ''}{whole(medium(out.next))}</p>
-            <p class="more">{NAMES[out.phase]}</p>
+            <h2><span class="big">{whole(days(out.until))}</span> until your period</h2>
+            <p class="more">{rough ? 'Around ' : ''}{whole(medium(out.next))}</p>
           {:else}
             <h2>Period due today</h2>
             {#if rough}<p class="more">An estimate</p>{/if}
           {/if}
         {/if}
-        <button class="see" type="button" onclick={() => (app.dialog = { kind: 'cycle' })}>See this cycle<Icon name="next" size={16} /></button>
+        <button class="see" type="button" onclick={() => (app.dialog = { kind: 'cycle' })}><span class="sr">See this cycle</span><Icon name="next" size={18} /></button>
       </div>
     </div>
   </section>
@@ -57,7 +54,7 @@
   .hero {
     position: relative;
     border-radius: var(--r-hero);
-    padding: 16px 20px;
+    padding: 20px;
     background: var(--surface);
     box-shadow: var(--shadow);
     display: flex;
@@ -70,6 +67,8 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 16px;
+    /* Room for the arrow. */
+    padding-right: 16px;
   }
   .words {
     flex: 1 1 min-content;
@@ -79,42 +78,33 @@
     font-size: 1.375rem;
     line-height: 1.15;
   }
-  .lead {
-    margin-top: 8px;
-    font-size: 1.0625rem;
-    font-weight: 600;
-    line-height: 1.2;
-  }
   .more {
-    margin-top: 4px;
+    margin-top: 8px;
+    color: var(--ink-2);
     font-size: 0.9375rem;
     line-height: 1.3;
   }
-  .see {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    min-height: 44px;
-    margin-bottom: -12px;
-    text-align: left;
-    white-space: nowrap;
+  .big {
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  h2:has(.big) {
     font-size: 0.9375rem;
     font-weight: 600;
-    color: var(--title);
+    line-height: 1.4;
   }
-  /* The whole card opens the sheet. */
-  .see::after {
-    content: '';
+  /* The button covers the card, so the whole card opens the sheet. */
+  .see {
     position: absolute;
     inset: 0;
+    padding-right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
     border-radius: inherit;
-  }
-  .see:focus-visible {
-    outline: none;
-  }
-  .see:focus-visible::after {
-    outline: 3px solid var(--title);
-    outline-offset: 2px;
+    color: var(--ink-2);
   }
   @media (max-width: 389px) {
     .main {
@@ -131,9 +121,6 @@
     h2 {
       font-size: 1.125rem;
     }
-    .lead {
-      font-size: 1rem;
-    }
   }
   /* Large text or strong zoom: the words go under the wheel. */
   @media (max-width: 300px) {
@@ -149,8 +136,11 @@
     h2 {
       font-size: 1.625rem;
     }
-    .lead {
-      font-size: 1.25rem;
+    .big {
+      font-size: 2.25rem;
+    }
+    h2:has(.big) {
+      font-size: 1.125rem;
     }
   }
   @media (min-width: 640px) and (max-width: 859px) and (max-height: 480px) {
@@ -162,9 +152,6 @@
     }
     h2 {
       font-size: 1.125rem;
-    }
-    .lead {
-      font-size: 1rem;
     }
   }
   .note {
@@ -191,8 +178,5 @@
   .late p,
   .late .see {
     color: var(--amber-ink);
-  }
-  .late .more {
-    margin-top: 8px;
   }
 </style>

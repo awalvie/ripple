@@ -315,6 +315,18 @@
     flex-direction: column;
     gap: 16px;
   }
+  /* Tall phones have room for more space. */
+  @media (max-width: 859px) and (min-height: 780px) {
+    .scroll {
+      gap: 20px;
+    }
+    .month {
+      padding-block: 16px 20px !important;
+    }
+    .legend {
+      padding-top: 20px !important;
+    }
+  }
   /* Below laptop width the month and the dates need the room. */
   @media (max-width: 859px) {
     .editing .side {
