@@ -1,0 +1,10 @@
+{
+  "tokens": "web/src/tokens.css",
+  "src": ["web/src"],
+  "html": ["web/index.html"],
+  "ignore": ["node_modules", "dist"],
+  "baseUrl": "http://127.0.0.1:8099",
+  "server": "nix develop -c just serve 127.0.0.1:8099",
+  "urls": ["/"],
+  "walk": "web/tests/walk.mjs"
+}

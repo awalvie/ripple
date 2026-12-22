@@ -1,0 +1,67 @@
+/* The only file with raw colours: light first, then dark. Light values come from the Ripple style guide. */
+:root {
+  color-scheme: light dark;
+
+  --ground: light-dark(#fff4f8, #1b0f1e);
+  --surface: light-dark(#ffffff, #2e1b32);
+  --ink: light-dark(#3d2233, #fbeef5);
+  --ink-2: light-dark(#7a5668, #d6b8cb);
+  --title: light-dark(#7a2450, #ffcbe0);
+  --line: light-dark(#fbe8f0, #452b49);
+
+  --pink: light-dark(#c2417a, #c9437f);
+  --pink-press: light-dark(#a93266, #b0356a);
+  --on-pink: #ffffff;
+  --baby: light-dark(#fad4e3, #552750);
+  --baby-2: light-dark(#fde6ef, #442643);
+  --soft: light-dark(#fbdce8, #573057);
+  --soft-press: light-dark(#f6c8da, #6d3e6c);
+  --step: light-dark(#f3a9c6, #965587);
+  --rest: light-dark(#dd76a1, #bd6d98);
+
+  --phase-menstrual: light-dark(#c2417a, #e25a98);
+  --phase-follicular: light-dark(#a98bd6, #c0a4ee);
+  --phase-ovulation: light-dark(#0b5f5d, #8debe0);
+  --phase-luteal: light-dark(#2a9d94, #45bdb1);
+  /* Expected days. */
+  --expect: light-dark(#f9cddd, #6b345a);
+  --teal-ink: light-dark(#0a4a49, #e2fbf7);
+  --ovulation: light-dark(#86cfc8, #2a7d7e);
+  --mint: light-dark(#d0edea, #1d4a52);
+
+  --amber: light-dark(#fde9c4, #52380c);
+  --amber-ink: light-dark(#7a4b0a, #ffdc99);
+  --knob: #ffffff;
+  --track: light-dark(#a88b99, #8a6f86);
+  --thumb: light-dark(#ffffff, #7b4c79);
+
+  --snack: light-dark(#3d2233, #fbeef5);
+  --snack-ink: light-dark(#ffffff, #3d2233);
+  --snack-act: light-dark(#fbdce8, #7a2450);
+  --scrim: light-dark(rgb(61 34 51 / 40%), rgb(12 5 14 / 62%));
+  --shade: light-dark(rgb(122 36 80 / 10%), rgb(0 0 0 / 25%));
+  --shadow: 0 2px 12px var(--shade);
+
+  --r-hero: 28px;
+  --r-card: 24px;
+  --r-in: 18px;
+  --edge: 20px;
+  --top: clamp(0px, 24vh - 144px, 96px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* "Increase Contrast" on the device. */
+@media (prefers-contrast: more) {
+  :root {
+    --ink-2: var(--ink);
+    --line: var(--step);
+  }
+}
+
+/* The choice in Settings. Without one, the device decides. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

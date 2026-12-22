@@ -11,3 +11,11 @@ CLAUDE.local.md
 .env
 .env.*
 !.env.example
+
+# Caches and builds
+.cache/
+node_modules/
+web/dist/*
+!web/dist/.gitkeep
+/bin/
+/shots/
