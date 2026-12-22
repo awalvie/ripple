@@ -4,11 +4,81 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push stops the older run of the same branch.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  check:
+  # Format, and the package that ships.
+  nix:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: cachix/install-nix-action@v31
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
       - run: nix flake check
+      - run: nix build --print-build-logs
+
+  # Go, types and logic.
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/npm
+          key: npm-${{ hashFiles('web/package-lock.json') }}
+      - run: nix develop -c just test-go test-types test-unit
+
+  # The real server in Chromium, with touches.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/npm
+          key: npm-${{ hashFiles('web/package-lock.json') }}
+      - run: mkdir -p shots
+      - run: nix develop -c just test-browser
+        env:
+          SHOTS: ${{ github.workspace }}/shots
+      # A picture of each screen where a test failed.
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: failed-screens
+          path: shots
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Contrast, sizes and overlaps, light and dark. The pinned uicheck knows only the first page.
+  # A version that reads `walk` in uicheck.json checks every screen. Raise the pin when it is on GitHub.
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # A fixed version, so a change in uicheck does not break this repo by surprise.
+      UICHECK: github:awalvie/uicheck/483ca96414763229e8ec5ffb5eabddc406c97a84
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - run: nix develop -c just audit
